@@ -49,12 +49,18 @@ function renderMatches() {
 
             <div class="teams">
                 <div class="team">
+                    ${match.homeLogo
+                        ? `<img src="${match.homeLogo}" alt="${match.home}" class="team-logo">`
+                        : ""}
                     <strong>${match.home}</strong>
                 </div>
 
                 <span class="versus">VS</span>
 
                 <div class="team">
+                    ${match.awayLogo
+                        ? `<img src="${match.awayLogo}" alt="${match.away}" class="team-logo">`
+                        : ""}
                     <strong>${match.away}</strong>
                 </div>
             </div>
