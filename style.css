@@ -1,4 +1,111 @@
 
+/* ===== LAYOUT SIZE FIX ===== */
+
+body {
+    font-size: 16px;
+}
+
+.container {
+    width: 92%;
+    max-width: 1250px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.topbar {
+    padding-left: 4%;
+    padding-right: 4%;
+}
+
+.logo {
+    font-size: 29px;
+}
+
+.navigation a {
+    font-size: 15px;
+}
+
+.hero {
+    min-height: 480px;
+    padding: 75px 8%;
+    width: 100%;
+}
+
+.hero h1 {
+    font-size: clamp(52px, 7vw, 88px);
+}
+
+.hero p {
+    font-size: 17px;
+}
+
+.hero-button {
+    font-size: 14px;
+    padding: 16px 25px;
+}
+
+.matches {
+    margin-top: 75px;
+}
+
+.section-heading h2 {
+    font-size: 32px;
+}
+
+.filters {
+    padding: 20px;
+}
+
+.filters button {
+    font-size: 14px;
+    padding: 13px 22px;
+}
+
+.match-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.match-card {
+    padding: 25px;
+}
+
+.team {
+    font-size: 18px;
+}
+
+.match-top,
+.match-bottom {
+    font-size: 13px;
+}
+
+.empty-state {
+    padding: 85px 20px;
+}
+
+.empty-state h3 {
+    font-size: 23px;
+}
+
+.empty-state p {
+    font-size: 15px;
+}
+
+@media (max-width: 650px) {
+    .hero {
+        min-height: 370px;
+        padding: 40px 22px;
+    }
+
+    .hero h1 {
+        font-size: clamp(40px, 10vw, 58px);
+    }
+
+    .match-list {
+        grid-template-columns: 1fr;
+    }
+}
+
 * {
     margin: 0;
     padding: 0;
