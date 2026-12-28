@@ -40,37 +40,56 @@ function renderMatches() {
         return;
     }
 
-    matchList.innerHTML = filteredMatches.map(match => `
-        <article class="match-card">
-            <div class="match-top">
-                <span>${match.competition}</span>
-                <span class="match-status">${match.status.toUpperCase()}</span>
-            </div>
+    matchList.innerHTML = filteredMatches.map(match => {
+        const status = (match.status || "upcoming").toLowerCase();
 
-            <div class="teams">
-                <div class="team">
-                    ${match.homeLogo
-                        ? `<img src="${match.homeLogo}" alt="${match.home}" class="team-logo">`
-                        : ""}
-                    <strong>${match.home}</strong>
+        let statusText = status.toUpperCase();
+
+        if (status === "live") statusText = "● LIVE";
+        if (status === "finished") statusText = "FULL TIME";
+
+        const hasScore =
+            match.homeScore !== undefined &&
+            match.awayScore !== undefined;
+
+        return `
+            <article class="match-card">
+                <div class="match-top">
+                    <span>${match.competition}</span>
+                    <span class="match-status status-${status}">
+                        ${statusText}
+                    </span>
                 </div>
 
-                <span class="versus">VS</span>
+                <div class="teams">
+                    <div class="team">
+                        ${match.homeLogo
+                            ? `<img src="${match.homeLogo}" alt="${match.home}" class="team-logo">`
+                            : ""}
+                        <strong>${match.home}</strong>
+                    </div>
 
-                <div class="team">
-                    ${match.awayLogo
-                        ? `<img src="${match.awayLogo}" alt="${match.away}" class="team-logo">`
-                        : ""}
-                    <strong>${match.away}</strong>
+                    <div class="score-area">
+                        ${hasScore
+                            ? `<strong class="score">${match.homeScore} - ${match.awayScore}</strong>`
+                            : `<span class="versus">VS</span>`}
+                    </div>
+
+                    <div class="team">
+                        ${match.awayLogo
+                            ? `<img src="${match.awayLogo}" alt="${match.away}" class="team-logo">`
+                            : ""}
+                        <strong>${match.away}</strong>
+                    </div>
                 </div>
-            </div>
 
-            <div class="match-bottom">
-                <span>${match.sport.toUpperCase()}</span>
-                <span>${match.time}</span>
-            </div>
-        </article>
-    `).join("");
+                <div class="match-bottom">
+                    <span>${match.sport.toUpperCase()}</span>
+                    <span>${match.time}</span>
+                </div>
+            </article>
+        `;
+    }).join("");
 }
 
 sportButtons.forEach(button => {
