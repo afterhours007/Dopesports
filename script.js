@@ -6,35 +6,26 @@ const dayButtons = document.querySelectorAll("[data-day]");
 
 let selectedSport = "all";
 let selectedDay = 0;
+let matches = [];
 
-// Temporary sample match data
-const matches = [
-    {
-        sport: "football",
-        day: 0,
-        competition: "Friendly Match",
-        home: "Real Madrid",
-        away: "Manchester City",
-        time: "20:30",
-        status: "UPCOMING"
-    },
-    {
-        sport: "cricket",
-        day: 0,
-        competition: "International Cricket",
-        home: "India",
-        away: "Australia",
-        time: "19:00",
-        status: "UPCOMING"
-    }
-];
+function getDayOffset(dateString) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const matchDate = new Date(dateString + "T00:00:00");
+    matchDate.setHours(0, 0, 0, 0);
+
+    return Math.round(
+        (matchDate - today) / (1000 * 60 * 60 * 24)
+    );
+}
 
 function renderMatches() {
     const filteredMatches = matches.filter(match => {
         const sportMatch =
             selectedSport === "all" || match.sport === selectedSport;
 
-        const dayMatch = match.day === selectedDay;
+        const dayMatch = getDayOffset(match.date) === selectedDay;
 
         return sportMatch && dayMatch;
     });
@@ -53,7 +44,7 @@ function renderMatches() {
         <article class="match-card">
             <div class="match-top">
                 <span>${match.competition}</span>
-                <span class="match-status">${match.status}</span>
+                <span class="match-status">${match.status.toUpperCase()}</span>
             </div>
 
             <div class="teams">
@@ -76,29 +67,48 @@ function renderMatches() {
     `).join("");
 }
 
-// Sport filters
 sportButtons.forEach(button => {
     button.addEventListener("click", () => {
         sportButtons.forEach(btn => btn.classList.remove("active"));
-
         button.classList.add("active");
-        selectedSport = button.dataset.sport;
 
+        selectedSport = button.dataset.sport;
         renderMatches();
     });
 });
 
-// Day filters
 dayButtons.forEach(button => {
     button.addEventListener("click", () => {
         dayButtons.forEach(btn => btn.classList.remove("active"));
-
         button.classList.add("active");
-        selectedDay = Number(button.dataset.day);
 
+        selectedDay = Number(button.dataset.day);
         renderMatches();
     });
 });
 
-// Initial display
-renderMatches();
+async function loadMatches() {
+    try {
+        const response = await fetch("matches.json");
+
+        if (!response.ok) {
+            throw new Error("Could not load matches.json");
+        }
+
+        const data = await response.json();
+        matches = data.matches || [];
+
+        renderMatches();
+    } catch (error) {
+        console.error(error);
+
+        matchList.innerHTML = `
+            <div class="empty-state">
+                <h3>Unable to load matches</h3>
+                <p>Please try again later.</p>
+            </div>
+        `;
+    }
+}
+
+loadMatches();
