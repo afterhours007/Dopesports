@@ -1,0 +1,118 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#08080d">
+    <title>Match Center | SportsLive</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .watch-page {
+            max-width: 1100px;
+            width: 92%;
+            margin: 50px auto;
+        }
+
+        .back-link {
+            display: inline-block;
+            color: #b69aff;
+            text-decoration: none;
+            margin-bottom: 25px;
+        }
+
+        .player-box {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: #030305;
+            border: 1px solid #292936;
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            color: white;
+        }
+
+        .player-box .play-icon {
+            font-size: 55px;
+        }
+
+        .match-information {
+            margin-top: 25px;
+            padding: 25px;
+            background: #111119;
+            border: 1px solid #292936;
+            border-radius: 14px;
+        }
+
+        .match-information h1 {
+            margin: 0 0 10px;
+        }
+
+        .match-information p {
+            color: #a1a1aa;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <a href="index.html" class="logo">SPORTS<span>LIVE</span></a>
+
+    <nav class="navigation">
+        <a href="index.html">Home</a>
+        <a href="index.html#matches">Matches</a>
+    </nav>
+
+    <div class="header-live">
+        <span></span> MATCH CENTER
+    </div>
+</header>
+
+<main class="watch-page">
+
+    <a href="index.html" class="back-link">← Back to Matches</a>
+
+    <div class="player-box">
+        <div class="play-icon">▶</div>
+        <h2>LIVE PLAYER</h2>
+        <p>Authorized match stream will appear here.</p>
+    </div>
+
+    <section class="match-information">
+        <h1 id="match-title">Match Details</h1>
+        <p id="match-competition">Competition</p>
+        <p id="match-status">Match Status</p>
+        <p id="match-time">Match Time</p>
+    </section>
+
+</main>
+
+<footer id="footer">
+    <p>© 2026 SportsLive. All rights reserved.</p>
+    <p>Made for sports fans.</p>
+</footer>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+
+document.getElementById("match-title").textContent =
+    params.get("home") && params.get("away")
+        ? params.get("home") + " vs " + params.get("away")
+        : "Match Details";
+
+document.getElementById("match-competition").textContent =
+    params.get("competition") || "Competition";
+
+document.getElementById("match-status").textContent =
+    "Status: " + (params.get("status") || "Upcoming").toUpperCase();
+
+document.getElementById("match-time").textContent =
+    "Time: " + (params.get("time") || "Not available");
+</script>
+
+</body>
+</html>
