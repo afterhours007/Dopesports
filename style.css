@@ -1,6 +1,255 @@
-body {
+
+/* ===== RESET ===== */
+* {
     margin: 0;
-    background: #09090b;
-    color: #ffffff;
-    font-family: Arial, sans-serif;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --bg: #08080c;
+    --card: #12121a;
+    --card-light: #191925;
+    --purple: #8b5cf6;
+    --purple-light: #a78bfa;
+    --text: #ffffff;
+    --muted: #9999aa;
+    --border: #282837;
+    --green: #22c55e;
+}
+
+body {
+    background:
+        radial-gradient(ellipse at 50% 0%, #241344 0%, transparent 45%),
+        var(--bg);
+    color: var(--text);
+    font-family: Arial, Helvetica, sans-serif;
+    min-height: 100vh;
+}
+
+/* ===== HEADER ===== */
+.header {
+    min-height: 75px;
+    padding: 18px 7%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: rgba(8, 8, 12, 0.8);
+}
+
+.logo {
+    color: white;
+    font-size: 25px;
+    font-weight: 900;
+    letter-spacing: -1px;
+    text-decoration: none;
+}
+
+.logo span {
+    color: var(--purple-light);
+}
+
+.header p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* ===== MAIN ===== */
+.container {
+    width: min(1100px, 90%);
+    margin: auto;
+}
+
+/* ===== HERO ===== */
+.hero {
+    text-align: center;
+    padding: 85px 15px 65px;
+}
+
+.live-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 17px;
+    background: #1b1230;
+    border: 1px solid #493078;
+    border-radius: 30px;
+    color: var(--purple-light);
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.pulse {
+    width: 8px;
+    height: 8px;
+    background: var(--green);
+    border-radius: 50%;
+    box-shadow: 0 0 12px var(--green);
+}
+
+.hero h1 {
+    font-size: clamp(38px, 7vw, 68px);
+    line-height: 1.1;
+    margin: 25px 0 17px;
+    font-weight: 900;
+    letter-spacing: -2px;
+}
+
+.hero h1 span {
+    color: var(--purple-light);
+    text-shadow: 0 0 35px #8b5cf655;
+}
+
+.hero > p {
+    color: var(--muted);
+    font-size: 15px;
+}
+
+/* ===== FILTERS ===== */
+.filters {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 18px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+}
+
+.sport-filters,
+.day-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.filters button {
+    border: 1px solid var(--border);
+    background: var(--card-light);
+    color: var(--muted);
+    padding: 11px 17px;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.filters button:hover {
+    border-color: var(--purple);
+    color: white;
+}
+
+.filters button.active {
+    background: var(--purple);
+    border-color: var(--purple);
+    color: white;
+    box-shadow: 0 0 18px #8b5cf644;
+}
+
+/* ===== MATCHES ===== */
+.matches {
+    margin: 45px 0 70px;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.section-heading h2 {
+    font-size: 24px;
+}
+
+.section-heading span {
+    color: var(--purple-light);
+    font-size: 11px;
+    letter-spacing: 2px;
+    font-weight: bold;
+}
+
+.match-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+}
+
+/* ===== EMPTY STATE ===== */
+.empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 65px 20px;
+    background: var(--card);
+    border: 1px dashed var(--border);
+    border-radius: 13px;
+}
+
+.empty-state h3 {
+    font-size: 19px;
+    margin-bottom: 10px;
+}
+
+.empty-state p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/* ===== FOOTER ===== */
+footer {
+    border-top: 1px solid var(--border);
+    padding: 25px 7%;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* ===== MOBILE ===== */
+@media (max-width: 650px) {
+    .header {
+        padding: 17px 5%;
+    }
+
+    .header p {
+        font-size: 11px;
+    }
+
+    .hero {
+        padding: 65px 10px 45px;
+    }
+
+    .filters {
+        padding: 13px;
+    }
+
+    .sport-filters,
+    .day-filters {
+        width: 100%;
+    }
+
+    .filters button {
+        flex: 1;
+        padding: 11px 8px;
+        font-size: 12px;
+    }
+
+    .match-list {
+        grid-template-columns: 1fr;
+    }
+
+    .section-heading span {
+        font-size: 9px;
+    }
+
+    footer {
+        flex-direction: column;
+        text-align: center;
+    }
 }
