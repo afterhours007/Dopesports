@@ -9,7 +9,9 @@
       "away": "Manchester City",
       "date": "2026-12-28",
       "time": "20:30",
-      "status": "upcoming",
+      "status": "live",
+      "homeScore": 2,
+      "awayScore": 1,
       "homeLogo": "",
       "awayLogo": ""
     },
@@ -21,7 +23,9 @@
       "away": "Australia",
       "date": "2026-12-28",
       "time": "19:00",
-      "status": "upcoming",
+      "status": "live",
+      "homeScore": 2,
+      "awayScore": 1,
       "homeLogo": "",
       "awayLogo": ""
     },
@@ -33,7 +37,9 @@
       "away": "Arsenal",
       "date": "2026-12-28",
       "time": "19:56",
-      "status": "upcoming",
+      "status": "live",
+      "homeScore": 2,
+      "awayScore": 1,
       "homeLogo": "",
       "awayLogo": ""
     }
