@@ -48,10 +48,6 @@ function renderMatches() {
         if (status === "live") statusText = "● LIVE";
         if (status === "finished") statusText = "FULL TIME";
 
-        const hasScore =
-            match.homeScore !== undefined &&
-            match.awayScore !== undefined;
-
         return `
             <article class="match-card">
                 <div class="match-top">
@@ -69,11 +65,7 @@ function renderMatches() {
                         <strong>${match.home}</strong>
                     </div>
 
-                    <div class="score-area">
-                        ${hasScore
-                            ? `<strong class="score">${match.homeScore} - ${match.awayScore}</strong>`
-                            : `<span class="versus">VS</span>`}
-                    </div>
+                    <span class="versus">VS</span>
 
                     <div class="team">
                         ${match.awayLogo
