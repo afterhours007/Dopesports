@@ -48,8 +48,19 @@ function renderMatches() {
         if (status === "live") statusText = "● LIVE";
         if (status === "finished") statusText = "FULL TIME";
 
+        const watchUrl = `watch.html?${new URLSearchParams({
+            home: match.home || "",
+            away: match.away || "",
+            competition: match.competition || "",
+            status: statusText,
+            time: match.time || "",
+            date: match.date || ""
+        }).toString()}`;
+
         return `
-            <article class="match-card">
+            <a href="${watchUrl}" class="match-card"
+               style="display:block; text-decoration:none; color:inherit; cursor:pointer;">
+
                 <div class="match-top">
                     <span>${match.competition}</span>
                     <span class="match-status status-${status}">
@@ -79,7 +90,7 @@ function renderMatches() {
                     <span>${match.sport.toUpperCase()}</span>
                     <span>${match.time}</span>
                 </div>
-            </article>
+            </a>
         `;
     }).join("");
 }
