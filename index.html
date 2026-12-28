@@ -1,49 +1,73 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#09090b">
-    <title>Sports Live</title>
+    <title>SPORTSLIVE | Live Sports</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<header class="header">
+<header class="topbar">
     <a href="#" class="logo">SPORTS<span>LIVE</span></a>
-    <p>Your home for live sports</p>
+
+    <nav class="navigation">
+        <a href="#" class="nav-active">Home</a>
+        <a href="#matches">Matches</a>
+        <a href="#footer">About</a>
+    </nav>
+
+    <div class="header-live">
+        <span></span> LIVE SPORTS
+    </div>
 </header>
 
 <main class="container">
 
     <section class="hero">
-        <div class="live-indicator">
-            <span class="pulse"></span>
-            SPORTS CENTER
-        </div>
-        <h1>All The Action.<br><span>One Place.</span></h1>
-        <p>Follow football and cricket matches live.</p>
-    </section>
+        <div class="hero-content">
+            <div class="live-indicator">
+                <span class="pulse"></span>
+                YOUR SPORTS DESTINATION
+            </div>
 
-    <section class="filters">
-        <div class="sport-filters">
-            <button class="active" data-sport="all">All Sports</button>
-            <button data-sport="football">Football</button>
-            <button data-sport="cricket">Cricket</button>
-        </div>
+            <h1>EVERY MATCH.<br>
+                <span>EVERY MOMENT.</span>
+            </h1>
 
-        <div class="day-filters">
-            <button data-day="-1">Yesterday</button>
-            <button class="active" data-day="0">Today</button>
-            <button data-day="1">Tomorrow</button>
+            <p>Football and cricket fixtures, all in one place.</p>
+
+            <a href="#matches" class="hero-button">
+                EXPLORE MATCHES →
+            </a>
         </div>
     </section>
 
-    <section class="matches">
+    <section class="matches" id="matches">
+
         <div class="section-heading">
-            <h2>Matches</h2>
-            <span>FIXTURES & RESULTS</span>
+            <div>
+                <span class="eyebrow">MATCH CENTER</span>
+                <h2>Explore Matches</h2>
+            </div>
+            <span class="fixture-label">FIXTURES & RESULTS</span>
+        </div>
+
+        <div class="filters">
+            <div class="sport-filters">
+                <button class="active" data-sport="all">All Sports</button>
+                <button data-sport="football">Football</button>
+                <button data-sport="cricket">Cricket</button>
+            </div>
+
+            <div class="day-filters">
+                <button data-day="-1">Yesterday</button>
+                <button class="active" data-day="0">Today</button>
+                <button data-day="1">Tomorrow</button>
+            </div>
         </div>
 
         <div id="match-list" class="match-list">
@@ -52,14 +76,19 @@
                 <p>Check back soon for upcoming matches.</p>
             </div>
         </div>
-    </section>
 
+    </section>
 </main>
 
-<footer>
-    <p>© 2026 Sports Live. All rights reserved.</p>
+<footer id="footer">
+    <p>© 2026 SportsLive. All rights reserved.</p>
     <p>Made for sports fans.</p>
 </footer>
+
+<script src="script.js"></script>
+</body>
+</html>
+
 
 <script src="script.js"></script>
 </body>
