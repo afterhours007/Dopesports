@@ -1,4 +1,68 @@
 
+/* ===== MATCH CARDS ===== */
+
+.match-card {
+    background: linear-gradient(145deg, #171725, #101018);
+    border: 1px solid #302943;
+    border-radius: 14px;
+    padding: 20px;
+    transition: 0.25s ease;
+}
+
+.match-card:hover {
+    border-color: var(--purple);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 30px #8b5cf622;
+}
+
+.match-top,
+.match-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.match-status {
+    color: var(--green);
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.teams {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 28px 0;
+}
+
+.team {
+    flex: 1;
+    text-align: center;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.versus {
+    color: var(--purple-light);
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.match-bottom {
+    border-top: 1px solid var(--border);
+    padding-top: 15px;
+}
+
+.match-bottom span:last-child {
+    color: white;
+    font-weight: bold;
+    font-size: 13px;
+}
+
 /* ===== RESET ===== */
 * {
     margin: 0;
