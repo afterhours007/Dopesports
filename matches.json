@@ -26,11 +26,11 @@
       "awayLogo": ""
     },
         {
-      "id": 2,
-      "sport": "cricket",
-      "competition": "International Cricket",
-      "home": "India",
-      "away": "Australia",
+      "id": 3,
+      "sport": "football",
+      "competition": "friendly",
+      "home": "Real Madrid",
+      "away": "Arsenal",
       "date": "2026-12-28",
       "time": "19:00",
       "status": "upcoming",
