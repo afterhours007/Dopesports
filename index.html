@@ -1,16 +1,66 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sports Website</title>
+    <meta name="theme-color" content="#09090b">
+    <title>Sports Live</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  
-  <h1>Welcome to Sports</h1>
+<header class="header">
+    <a href="#" class="logo">SPORTS<span>LIVE</span></a>
+    <p>Your home for live sports</p>
+</header>
 
-    <script src="script.js"></script>
+<main class="container">
+
+    <section class="hero">
+        <div class="live-indicator">
+            <span class="pulse"></span>
+            SPORTS CENTER
+        </div>
+        <h1>All The Action.<br><span>One Place.</span></h1>
+        <p>Follow football and cricket matches live.</p>
+    </section>
+
+    <section class="filters">
+        <div class="sport-filters">
+            <button class="active" data-sport="all">All Sports</button>
+            <button data-sport="football">Football</button>
+            <button data-sport="cricket">Cricket</button>
+        </div>
+
+        <div class="day-filters">
+            <button data-day="-1">Yesterday</button>
+            <button class="active" data-day="0">Today</button>
+            <button data-day="1">Tomorrow</button>
+        </div>
+    </section>
+
+    <section class="matches">
+        <div class="section-heading">
+            <h2>Matches</h2>
+            <span>FIXTURES & RESULTS</span>
+        </div>
+
+        <div id="match-list" class="match-list">
+            <div class="empty-state">
+                <h3>No matches available</h3>
+                <p>Check back soon for upcoming matches.</p>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <p>© 2026 Sports Live. All rights reserved.</p>
+    <p>Made for sports fans.</p>
+</footer>
+
+<script src="script.js"></script>
 </body>
 </html>
