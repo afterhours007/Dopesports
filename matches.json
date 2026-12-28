@@ -10,8 +10,6 @@
       "date": "2026-12-28",
       "time": "20:30",
       "status": "live",
-      "homeScore": 2,
-      "awayScore": 1,
       "homeLogo": "",
       "awayLogo": ""
     },
@@ -24,8 +22,6 @@
       "date": "2026-12-28",
       "time": "19:00",
       "status": "live",
-      "homeScore": 2,
-      "awayScore": 1,
       "homeLogo": "",
       "awayLogo": ""
     },
@@ -38,8 +34,6 @@
       "date": "2026-12-28",
       "time": "19:56",
       "status": "live",
-      "homeScore": 2,
-      "awayScore": 1,
       "homeLogo": "",
       "awayLogo": ""
     }
