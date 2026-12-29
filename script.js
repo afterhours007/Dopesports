@@ -174,7 +174,7 @@ function renderMatches() {
                     <button class="share-match-btn"
                         aria-label="Share match"
                         onclick="event.stopPropagation(); event.preventDefault(); shareMatch('${encodeURIComponent(match.link)}', '${encodeURIComponent(match.home + ' vs ' + match.away)}')">
-                        <i class="fas fa-share-alt"></i>
+                        <i class="fas fa-share-nodes"></i>
                     </button>
                 </div>
 
