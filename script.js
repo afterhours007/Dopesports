@@ -88,6 +88,7 @@ function createMatch(article, entry) {
     };
 }
 
+
 // Display match cards
 function renderMatches() {
     if (!matchList) return;
@@ -120,53 +121,79 @@ function renderMatches() {
         return;
     }
 
-    matchList.innerHTML = filtered.map(match => {
+    matchList.innerHTML = filtered.map((match, index) => {
         const status = getMatchStatus(match);
         const time = formatMatchTime(match.start);
         const date = formatMatchDate(match.start);
 
         return `
-            <a href="${match.link}" class="match-card">
+            <div class="match-card">
 
-                <div class="match-top">
-                    <span>${match.competition}</span>
-                    <span class="match-status status-${status}">
-                        ${status.toUpperCase()}
-                    </span>
-                </div>
+                <a href="${match.link}" class="match-card-link">
 
-                <div class="teams">
-
-                    <div class="team">
-                        ${
-                            match.homeLogo
-                                ? `<img class="team-logo" src="${match.homeLogo}" alt="">`
-                                : ""
-                        }
-                        <span>${match.home}</span>
+                    <div class="match-top">
+                        <span>${match.competition}</span>
+                        <span class="match-status status-${status}">
+                            ${status.toUpperCase()}
+                        </span>
                     </div>
 
-                    <div class="versus">VS</div>
+                    <div class="teams">
 
-                    <div class="team">
-                        ${
-                            match.awayLogo
-                                ? `<img class="team-logo" src="${match.awayLogo}" alt="">`
-                                : ""
-                        }
-                        <span>${match.away}</span>
+                        <div class="team">
+                            ${
+                                match.homeLogo
+                                    ? `<img class="team-logo" src="${match.homeLogo}" alt="">`
+                                    : ""
+                            }
+                            <span>${match.home}</span>
+                        </div>
+
+                        <div class="versus">VS</div>
+
+                        <div class="team">
+                            ${
+                                match.awayLogo
+                                    ? `<img class="team-logo" src="${match.awayLogo}" alt="">`
+                                    : ""
+                            }
+                            <span>${match.away}</span>
+                        </div>
+
                     </div>
 
-                </div>
+                    <div class="match-bottom">
+                        <span>${match.sport.toUpperCase()}</span>
+                        <span>${date} · ${time} IST</span>
+                    </div>
 
-                <div class="match-bottom">
-                    <span>${match.sport.toUpperCase()}</span>
-                    <span>${date} · ${time} IST</span>
-                </div>
+                </a>
 
-            </a>
+                <button class="share-match-btn"
+                    onclick="event.stopPropagation(); event.preventDefault(); shareMatch('${encodeURIComponent(match.link)}', '${encodeURIComponent(match.home + ' vs ' + match.away)}')">
+                    ↗ Share
+                </button>
+
+            </div>
         `;
     }).join("");
+}
+
+// Share individual match
+function shareMatch(encodedLink, encodedTitle) {
+    const link = decodeURIComponent(encodedLink);
+    const title = decodeURIComponent(encodedTitle);
+
+    if (navigator.share) {
+        navigator.share({
+            title: title,
+            text: "Check out this match on DOPESPORTS!",
+            url: link
+        }).catch(() => {});
+    } else {
+        navigator.clipboard.writeText(link)
+            .then(() => alert("Match link copied!"));
+    }
 }
 
 // Setup sport and date filters
