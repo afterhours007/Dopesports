@@ -48,17 +48,10 @@ function renderMatches() {
         if (status === "live") statusText = "● LIVE";
         if (status === "finished") statusText = "FULL TIME";
 
-        const watchUrl = `watch.html?${new URLSearchParams({
-            home: match.home || "",
-            away: match.away || "",
-            competition: match.competition || "",
-            status: statusText,
-            time: match.time || "",
-            date: match.date || ""
-        }).toString()}`;
+        const matchUrl = `match-${match.id}.html`;
 
         return `
-            <a href="${watchUrl}" class="match-card"
+            <a href="${matchUrl}" class="match-card"
                style="display:block; text-decoration:none; color:inherit; cursor:pointer;">
 
                 <div class="match-top">
