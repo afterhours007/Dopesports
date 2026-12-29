@@ -59,10 +59,9 @@ function getMatchesFromBlogger(data) {
             "text/html"
         );
 
-        const article = document.querySelector(
-            "article[data-home][data-away]"
-        );
-
+        const article = Array.from(
+    document.querySelectorAll("article[data-home][data-away]")
+   ).find(item => item.dataset.home && item.dataset.away);
         if (!article) return null;
 
         const start = article.dataset.start;
