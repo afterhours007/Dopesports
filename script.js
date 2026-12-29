@@ -162,19 +162,22 @@ function renderMatches() {
 
                     </div>
 
-                    <div class="match-bottom">
-                        <span>${match.sport.toUpperCase()}</span>
-                        <span>${date} · ${time} IST</span>
-                    </div>
-
+                    
                 </a>
 
-                <button class="share-match-btn"
-                    onclick="event.stopPropagation(); event.preventDefault(); shareMatch('${encodeURIComponent(match.link)}', '${encodeURIComponent(match.home + ' vs ' + match.away)}')">
-                    ↗ Share
-                </button>
+                <div class="match-bottom">
+                    <div class="match-date-time">
+                        <span>${date}</span>
+                        <span>${time} IST</span>
+                    </div>
 
-            </div>
+                    <button class="share-match-btn"
+                        aria-label="Share match"
+                        onclick="event.stopPropagation(); event.preventDefault(); shareMatch('${encodeURIComponent(match.link)}', '${encodeURIComponent(match.home + ' vs ' + match.away)}')">
+                        <i class="fas fa-share-alt"></i>
+                    </button>
+                </div>
+
         `;
     }).join("");
 }
