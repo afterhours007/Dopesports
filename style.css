@@ -627,3 +627,30 @@ footer {
 .share-match-btn i {
     font-size: 24px;
 }
+
+
+
+
+
+
+.match-bottom {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.share-match-btn {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    color: #ffffff !important;
+    font-size: 24px !important;
+    position: relative;
+    z-index: 10;
+}
+
+.share-match-btn span {
+    font-size: 24px;
+    color: #ffffff;
+}
