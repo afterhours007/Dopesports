@@ -177,7 +177,7 @@ function renderMatches() {
                         <i class="fas fa-share-nodes"></i>
                     </button>
                 </div>
-
+        </div>
         `;
     }).join("");
 }
