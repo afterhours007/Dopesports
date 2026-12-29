@@ -609,8 +609,8 @@ footer {
 }
 
 .share-match-btn {
-    width: 46px;
-    height: 46px;
+    width: 55px;
+    height: 55px;
     min-width: 46px;
     border: 2px solid rgba(167, 139, 250, 0.6);
     border-radius: 50%;
@@ -626,5 +626,5 @@ footer {
 }
 
 .share-match-btn i {
-    font-size: 21px;
+    font-size: 25px;
 }
