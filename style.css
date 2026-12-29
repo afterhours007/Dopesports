@@ -214,8 +214,9 @@ body {
 
 .section-heading {
     display: flex;
-    justify-content: space-between;
-    align-items: end;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
     margin-bottom: 25px;
 }
 
