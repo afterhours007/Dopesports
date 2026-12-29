@@ -7,9 +7,11 @@
     <meta name="theme-color" content="#09090b">
 
     <title>DOPESPORTS | Live Sports</title>
+
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
 <header class="topbar">
@@ -64,23 +66,39 @@
         <div class="filters">
 
             <div class="sport-filters">
-                <button class="active" data-sport="all">All Sports</button>
-                <button data-sport="football">Football</button>
-                <button data-sport="cricket">Cricket</button>
+                <button type="button" class="active" data-sport="all">
+                    All Sports
+                </button>
+
+                <button type="button" data-sport="football">
+                    Football
+                </button>
+
+                <button type="button" data-sport="cricket">
+                    Cricket
+                </button>
             </div>
 
             <div class="day-filters">
-                <button data-day="-1">Yesterday</button>
-                <button class="active" data-day="0">Today</button>
-                <button data-day="1">Tomorrow</button>
+                <button type="button" data-day="-1">
+                    Yesterday
+                </button>
+
+                <button type="button" class="active" data-day="0">
+                    Today
+                </button>
+
+                <button type="button" data-day="1">
+                    Tomorrow
+                </button>
             </div>
 
         </div>
 
         <div id="match-list" class="match-list">
             <div class="empty-state">
-                <h3>No matches available</h3>
-                <p>Check back soon for upcoming matches.</p>
+                <h3>Loading matches...</h3>
+                <p>Please wait while fixtures are loading.</p>
             </div>
         </div>
 
@@ -93,27 +111,7 @@
     <p>Made for sports fans.</p>
 </footer>
 
-<!-- MANUAL MATCH DATABASE -->
-<template id="manual-matches">
-
-  <!-- MATCH 1 -->
-  <article
-    data-id="match-1"
-    data-sport="football"
-    data-home="Real Madrid"
-    data-away="Manchester City"
-    data-home-logo=""
-    data-away-logo=""
-    data-start="2026-12-30T20:30:00+05:30"
-    data-end="2026-12-30T22:30:00+05:30"
-    data-competition="Friendly Match"
-    data-round="Friendly"
-    data-link="https://dopesportslive.blogspot.com/"
-    data-status="">
-  </article>
-
-</template>
-<!-- END MANUAL MATCH DATABASE -->
+<!-- MATCH DATA IS LOADED FROM widget.html -->
 
 <script src="script.js"></script>
 
