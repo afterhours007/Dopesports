@@ -595,3 +595,36 @@ footer {
     color: var(--text) !important;
     text-decoration: none !important;
 }
+/* MATCH CARD SHARE BUTTON */
+.match-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.match-date-time {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.share-match-btn {
+    width: 42px;
+    height: 42px;
+    border: 1px solid rgba(167, 139, 250, 0.35);
+    border-radius: 50%;
+    background: linear-gradient(135deg, #7046c9, #43218a);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(112, 70, 201, 0.3);
+    transition: 0.25s ease;
+}
+
+.share-match-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(112, 70, 201, 0.5);
+}
