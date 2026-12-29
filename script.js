@@ -4,8 +4,7 @@ const matchList = document.getElementById("match-list");
 const sportButtons = document.querySelectorAll("[data-sport]");
 const dayButtons = document.querySelectorAll("[data-day]");
 
-const BLOGGER_FEED =
-    "https://dopesportslive.blogspot.com/feeds/posts/default?alt=json-in-script&max-results=150&callback=bloggerFeedCallback";
+const IST = "Asia/Kolkata";
 
 let selectedSport = "all";
 let selectedDay = 0;
@@ -21,18 +20,30 @@ function escapeHTML(value) {
     })[char]);
 }
 
-function getDayOffset(dateString) {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+// Get today's date in IST
+function getISTDate(date) {
+    return new Intl.DateTimeFormat("en-CA", {
+        timeZone: IST,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+    }).format(date);
+}
 
-    const matchDate = new Date(dateString);
-    matchDate.setHours(0, 0, 0, 0);
+// Calculate match day relative to today in IST
+function getDayOffset(start) {
+    const today = getISTDate(new Date());
+    const matchDate = getISTDate(new Date(start));
+
+    const todayUTC = new Date(today + "T00:00:00Z");
+    const matchUTC = new Date(matchDate + "T00:00:00Z");
 
     return Math.round(
-        (matchDate - today) / 86400000
+        (matchUTC - todayUTC) / 86400000
     );
 }
 
+// Calculate match status automatically
 function getMatchStatus(start, end, customStatus) {
     if (customStatus) {
         return customStatus.toLowerCase();
@@ -42,85 +53,87 @@ function getMatchStatus(start, end, customStatus) {
     const startTime = new Date(start).getTime();
     const endTime = new Date(end).getTime();
 
+    if (!Number.isFinite(startTime) ||
+        !Number.isFinite(endTime)) {
+        return "upcoming";
+    }
+
     if (now < startTime) return "upcoming";
     if (now <= endTime) return "live";
 
     return "finished";
 }
 
-function getMatchesFromBlogger(data) {
-    const entries = data.feed.entry || [];
+// Read matches from GitHub HTML template
+function getManualMatches() {
+    const template = document.getElementById("manual-matches");
 
-    return entries.map(entry => {
-        const parser = new DOMParser();
+    if (!template) {
+        console.error("Manual match template not found.");
+        return [];
+    }
 
-        const document = parser.parseFromString(
-            entry.content?.$t || "",
-            "text/html"
-        );
+    const articles = template.content.querySelectorAll(
+        "article[data-home][data-away]"
+    );
 
-        const article = Array.from(
-    document.querySelectorAll("article[data-home][data-away]")
-   ).find(item => item.dataset.home && item.dataset.away);
-        if (!article) return null;
+    return Array.from(articles).map(article => {
+        const data = article.dataset;
 
-        const start = article.dataset.start;
+        if (!data.start || !data.end) return null;
 
-        if (!start) return null;
+        const startDate = new Date(data.start);
 
-        const startDate = new Date(start);
+        if (isNaN(startDate.getTime())) return null;
 
-        const date = [
-            startDate.getFullYear(),
-            String(startDate.getMonth() + 1).padStart(2, "0"),
-            String(startDate.getDate()).padStart(2, "0")
-        ].join("-");
-
-        const time = startDate.toLocaleTimeString("en-IN", {
-            hour: "2-digit",
-            minute: "2-digit",
-            hour12: false
-        });
-
-        const link = entry.link?.find(
-            item => item.rel === "alternate"
-        )?.href;
-
-        if (!link || !link.startsWith("https://")) return null;
+        const link = data.link || "#";
 
         return {
-            id: entry.id.$t,
-            sport: (article.dataset.sport || "football").toLowerCase(),
-            competition: article.dataset.competition || "Sports Match",
-            home: article.dataset.home,
-            away: article.dataset.away,
-            homeLogo: article.dataset.homeLogo || "",
-            awayLogo: article.dataset.awayLogo || "",
-            date,
-            time,
+            id: data.id || "",
+            sport: (data.sport || "football").toLowerCase(),
+            home: data.home,
+            away: data.away,
+            homeLogo: data.homeLogo || "",
+            awayLogo: data.awayLogo || "",
+            competition: data.competition || "Sports Match",
+            round: data.round || "",
+            start: data.start,
+            end: data.end,
+            date: getISTDate(startDate),
+            time: startDate.toLocaleTimeString("en-IN", {
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: false,
+                timeZone: IST
+            }),
             status: getMatchStatus(
-                start,
-                article.dataset.end,
-                article.dataset.status
+                data.start,
+                data.end,
+                data.status
             ),
-            link
+            link: link
         };
     }).filter(Boolean);
 }
 
+// Display match cards
 function renderMatches() {
     if (!matchList) return;
 
-    const filteredMatches = matches.filter(match => {
-        const sportMatch =
-            selectedSport === "all" ||
-            match.sport === selectedSport;
+    const filteredMatches = matches
+        .filter(match => {
+            const sportMatch =
+                selectedSport === "all" ||
+                match.sport === selectedSport;
 
-        const dayMatch =
-            getDayOffset(match.date) === selectedDay;
+            const dayMatch =
+                getDayOffset(match.start) === selectedDay;
 
-        return sportMatch && dayMatch;
-    });
+            return sportMatch && dayMatch;
+        })
+        .sort((a, b) =>
+            new Date(a.start) - new Date(b.start)
+        );
 
     if (filteredMatches.length === 0) {
         matchList.innerHTML = `
@@ -176,13 +189,14 @@ function renderMatches() {
 
                 <div class="match-bottom">
                     <span>${escapeHTML(match.sport.toUpperCase())}</span>
-                    <span>${escapeHTML(match.time)}</span>
+                    <span>${escapeHTML(match.time)} IST</span>
                 </div>
             </a>
         `;
     }).join("");
 }
 
+// Sport filters
 sportButtons.forEach(button => {
     button.addEventListener("click", () => {
         sportButtons.forEach(btn => btn.classList.remove("active"));
@@ -193,6 +207,7 @@ sportButtons.forEach(button => {
     });
 });
 
+// Day filters
 dayButtons.forEach(button => {
     button.addEventListener("click", () => {
         dayButtons.forEach(btn => btn.classList.remove("active"));
@@ -203,31 +218,10 @@ dayButtons.forEach(button => {
     });
 });
 
+// Load manual matches
 function loadMatches() {
-    window.bloggerFeedCallback = function(data) {
-        try {
-            matches = getMatchesFromBlogger(data);
-            renderMatches();
-        } catch (error) {
-            console.error("Blogger feed error:", error);
-            showError();
-        }
-    };
-
-    const script = document.createElement("script");
-    script.src = BLOGGER_FEED;
-    script.onerror = showError;
-
-    document.body.appendChild(script);
-}
-
-function showError() {
-    matchList.innerHTML = `
-        <div class="empty-state">
-            <h3>Unable to load matches</h3>
-            <p>Please try again later.</p>
-        </div>
-    `;
+    matches = getManualMatches();
+    renderMatches();
 }
 
 loadMatches();
