@@ -273,11 +273,14 @@ body {
 }
 
 .match-card {
+    display: block;
     padding: 25px;
     background: linear-gradient(145deg, #171722, #101017);
     border: 1px solid var(--border);
     border-radius: 12px;
     transition: .2s;
+    color: var(--text);
+    text-decoration: none;
 }
 
 .match-card:hover {
@@ -369,6 +372,16 @@ body {
 .empty-state p {
     color: var(--muted);
     font-size: 15px;
+}
+
+.no-matches {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px dashed var(--border);
+    border-radius: 12px;
 }
 
 /* FOOTER */
