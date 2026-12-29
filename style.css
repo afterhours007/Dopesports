@@ -586,13 +586,11 @@ footer {
     font-size: 27px;
     cursor: pointer;
 }
-.match-card-link {
+.match-card-link,
+.match-card-link:visited,
+.match-card-link:hover,
+.match-card-link:active {
     display: block;
-    color: inherit;
-    text-decoration: none;
-}
-
-.match-card-link:hover {
-    color: inherit;
-    text-decoration: none;
+    color: var(--text) !important;
+    text-decoration: none !important;
 }
