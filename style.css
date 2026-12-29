@@ -465,3 +465,34 @@ footer {
         text-align: center;
     }
 }
+/* SOCIAL JOIN BUTTONS */
+.social-join {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    padding: 20px;
+}
+
+.social-join a {
+    display: inline-block;
+    padding: 12px 24px;
+    border-radius: 8px;
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+.telegram-btn {
+    background: #229ED9;
+}
+
+.whatsapp-btn {
+    background: #25D366;
+}
+
+.social-join a:hover {
+    transform: translateY(-3px);
+    opacity: 0.9;
+}
