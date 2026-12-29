@@ -123,6 +123,42 @@
 <!-- MATCH DATA IS LOADED FROM widget.html -->
 
 <script src="script.js"></script>
+<!-- DOPESPORTS WELCOME POPUP -->
+<div id="welcome-popup" class="welcome-popup">
+    <div class="popup-content">
+        <button class="popup-close" onclick="closeWelcomePopup()">×</button>
 
+        <h2>Welcome to DOPESPORTS!</h2>
+        <p>Join our communities for the latest sports updates.</p>
+
+        <a href="YOUR_TELEGRAM_LINK"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="popup-telegram">
+            <i class="fab fa-telegram"></i> Join Telegram
+        </a>
+
+        <a href="YOUR_WHATSAPP_LINK"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="popup-whatsapp">
+            <i class="fab fa-whatsapp"></i> Join WhatsApp
+        </a>
+
+        <button class="popup-later" onclick="closeWelcomePopup()">
+            Maybe Later
+        </button>
+    </div>
+</div>
+
+<script>
+function closeWelcomePopup() {
+    document.getElementById("welcome-popup").style.display = "none";
+}
+
+window.addEventListener("load", function() {
+    document.getElementById("welcome-popup").style.display = "flex";
+});
+</script>
 </body>
 </html>
