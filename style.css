@@ -1,4 +1,21 @@
+/* POPUP DISPLAY FIX */
+#welcome-popup {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    z-index: 999999 !important;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.85);
+}
 
+#welcome-popup .popup-content {
+    position: relative;
+    margin: auto;
+}
 * {
     margin: 0;
     padding: 0;
