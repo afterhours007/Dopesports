@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <meta name="theme-color" content="#08080d">
+    <title>SPORTSLIVE Player</title>
+
+    <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css">
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@1.4.12/dist/hls.min.js"></script>
+    <script src="https://cdn.plyr.io/3.7.8/plyr.js"></script>
+
+    <style>
+        :root {
+            --plyr-color-main: #8b5cf6;
+            --plyr-video-background: #000;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: #000;
+        }
+
+        .plyr, .plyr--video {
+            width: 100%;
+            height: 100%;
+            border-radius: 0;
+        }
+
+        .plyr--video .plyr__video-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0 !important;
+            aspect-ratio: auto !important;
+            background: #000;
+        }
+
+        video {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: center;
+        }
+
+        @media (max-width: 480px) {
+            :root {
+                --plyr-control-icon-size: 16px;
+                --plyr-control-spacing: 8px;
+                --plyr-font-size-time: 11px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<video id="player" controls playsinline preload="auto"></video>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const params = new URLSearchParams(window.location.search);
+    const url = params.get("url");
+    const video = document.getElementById("player");
+
+    let hls = null;
+
+    if (url) {
+        if (typeof Hls !== "undefined" && Hls.isSupported()) {
+            hls = new Hls({
+                enableWorker: true,
+                liveSyncDurationCount: 3,
+                liveMaxLatencyDurationCount: 10
+            });
+
+            hls.on(Hls.Events.ERROR, (event, data) => {
+                if (data.fatal) {
+                    if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+                        hls.startLoad();
+                    } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+                        hls.recoverMediaError();
+                    }
+                }
+            });
+
+            hls.loadSource(url);
+            hls.attachMedia(video);
+
+        } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+            video.src = url;
+        }
+    }
+
+    if (typeof Plyr === "undefined") return;
+
+    const player = new Plyr(video, {
+        fullscreen: {
+            enabled: true,
+            fallback: true,
+            iosNative: true
+        },
+        controls: [
+            "play-large",
+            "play",
+            "progress",
+            "current-time",
+            "mute",
+            "volume",
+            "settings",
+            "pip",
+            "fullscreen"
+        ]
+    });
+
+    player.on("ready", () => {
+        if (url) {
+            player.play().catch(() => {});
+        }
+    });
+});
+</script>
+
+</body>
+</html>
