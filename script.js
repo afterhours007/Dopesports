@@ -1,227 +1,214 @@
 
-const matchList = document.getElementById("match-list");
-
-const sportButtons = document.querySelectorAll("[data-sport]");
-const dayButtons = document.querySelectorAll("[data-day]");
-
 const IST = "Asia/Kolkata";
 
-let selectedSport = "all";
-let selectedDay = 0;
+const matchList = document.getElementById("match-list");
+
 let matches = [];
+let selectedSport = "all";
+let selectedDay = "today";
 
-function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    })[char]);
-}
-
-// Get today's date in IST
 function getISTDate(date) {
-    return new Intl.DateTimeFormat("en-CA", {
-        timeZone: IST,
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit"
-    }).format(date);
+  return new Date(date.toLocaleString("en-US", { timeZone: IST }));
 }
 
-// Calculate match day relative to today in IST
-function getDayOffset(start) {
-    const today = getISTDate(new Date());
-    const matchDate = getISTDate(new Date(start));
-
-    const todayUTC = new Date(today + "T00:00:00Z");
-    const matchUTC = new Date(matchDate + "T00:00:00Z");
-
-    return Math.round(
-        (matchUTC - todayUTC) / 86400000
-    );
+function getDayKey(date) {
+  const d = getISTDate(date);
+  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 }
 
-// Calculate match status automatically
-function getMatchStatus(start, end, customStatus) {
-    if (customStatus) {
-        return customStatus.toLowerCase();
-    }
+function getDayOffset(date) {
+  const now = new Date();
+  const today = getISTDate(now);
+  const matchDate = getISTDate(date);
 
-    const now = Date.now();
-    const startTime = new Date(start).getTime();
-    const endTime = new Date(end).getTime();
+  const todayUTC = Date.UTC(
+    today.getFullYear(), today.getMonth(), today.getDate()
+  );
 
-    if (!Number.isFinite(startTime) ||
-        !Number.isFinite(endTime)) {
-        return "upcoming";
-    }
+  const matchUTC = Date.UTC(
+    matchDate.getFullYear(), matchDate.getMonth(), matchDate.getDate()
+  );
 
-    if (now < startTime) return "upcoming";
-    if (now <= endTime) return "live";
-
-    return "finished";
+  return Math.round((matchUTC - todayUTC) / 86400000);
 }
 
-// Read matches from GitHub HTML template
-function getManualMatches() {
-    const template = document.getElementById("manual-matches");
+function getMatchStatus(match) {
+  const now = Date.now();
+  const start = new Date(match.start).getTime();
+  const end = new Date(match.end).getTime();
 
-    if (!template) {
-        console.error("Manual match template not found.");
-        return [];
-    }
-
-    const articles = template.content.querySelectorAll(
-        "article[data-home][data-away]"
-    );
-
-    return Array.from(articles).map(article => {
-        const data = article.dataset;
-
-        if (!data.start || !data.end) return null;
-
-        const startDate = new Date(data.start);
-
-        if (isNaN(startDate.getTime())) return null;
-
-        const link = data.link || "#";
-
-        return {
-            id: data.id || "",
-            sport: (data.sport || "football").toLowerCase(),
-            home: data.home,
-            away: data.away,
-            homeLogo: data.homeLogo || "",
-            awayLogo: data.awayLogo || "",
-            competition: data.competition || "Sports Match",
-            round: data.round || "",
-            start: data.start,
-            end: data.end,
-            date: getISTDate(startDate),
-            time: startDate.toLocaleTimeString("en-IN", {
-                hour: "2-digit",
-                minute: "2-digit",
-                hour12: false,
-                timeZone: IST
-            }),
-            status: getMatchStatus(
-                data.start,
-                data.end,
-                data.status
-            ),
-            link: link
-        };
-    }).filter(Boolean);
+  if (now >= start && now <= end) return "live";
+  if (now > end) return "finished";
+  return "upcoming";
 }
 
-// Display match cards
+function formatMatchTime(date) {
+  return new Date(date).toLocaleTimeString("en-IN", {
+    timeZone: IST,
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true
+  });
+}
+
+function formatMatchDate(date) {
+  return new Date(date).toLocaleDateString("en-IN", {
+    timeZone: IST,
+    day: "numeric",
+    month: "short",
+    year: "numeric"
+  });
+}
+
+function createMatch(article) {
+  return {
+    id: article.dataset.id || "",
+    sport: (article.dataset.sport || "football").toLowerCase(),
+    home: article.dataset.home || "Home",
+    away: article.dataset.away || "Away",
+    homeLogo: article.dataset.homeLogo || "",
+    awayLogo: article.dataset.awayLogo || "",
+    start: article.dataset.start || "",
+    end: article.dataset.end || "",
+    competition: article.dataset.competition || "",
+    round: article.dataset.round || "",
+    link: article.dataset.link || "#"
+  };
+}
+
 function renderMatches() {
-    if (!matchList) return;
+  if (!matchList) return;
 
-    const filteredMatches = matches
-        .filter(match => {
-            const sportMatch =
-                selectedSport === "all" ||
-                match.sport === selectedSport;
+  const filtered = matches
+    .filter(match => {
+      const sportMatch =
+        selectedSport === "all" || match.sport === selectedSport;
 
-            const dayMatch =
-                getDayOffset(match.start) === selectedDay;
+      const dayOffset = getDayOffset(new Date(match.start));
 
-            return sportMatch && dayMatch;
-        })
-        .sort((a, b) =>
-            new Date(a.start) - new Date(b.start)
-        );
+      const dayMatch =
+        selectedDay === "all" ||
+        (selectedDay === "yesterday" && dayOffset === -1) ||
+        (selectedDay === "today" && dayOffset === 0) ||
+        (selectedDay === "tomorrow" && dayOffset === 1);
 
-    if (filteredMatches.length === 0) {
-        matchList.innerHTML = `
-            <div class="empty-state">
-                <h3>No matches available</h3>
-                <p>Check back soon for upcoming matches.</p>
-            </div>
-        `;
-        return;
-    }
+      return sportMatch && dayMatch;
+    })
+    .sort((a, b) => new Date(a.start) - new Date(b.start));
 
-    matchList.innerHTML = filteredMatches.map(match => {
-        const status = match.status;
+  if (filtered.length === 0) {
+    matchList.innerHTML = `
+      <p class="no-matches">No matches found.</p>
+    `;
+    return;
+  }
 
-        let statusText = status.toUpperCase();
+  matchList.innerHTML = filtered.map(match => {
+    const status = getMatchStatus(match);
+    const time = formatMatchTime(match.start);
+    const date = formatMatchDate(match.start);
 
-        if (status === "live") statusText = "● LIVE";
-        if (status === "finished") statusText = "FULL TIME";
+    return `
+      <a href="${match.link}" class="match-card">
+        <div class="match-top">
+          <span>${match.competition}</span>
+          <span class="match-status status-${status}">
+            ${status.toUpperCase()}
+          </span>
+        </div>
 
-        return `
-            <a href="${escapeHTML(match.link)}"
-               class="match-card"
-               style="display:block;text-decoration:none;color:inherit;">
+        <div class="teams">
+          <div class="team">
+            ${
+              match.homeLogo
+                ? `<img class="team-logo" src="${match.homeLogo}" alt="">`
+                : ""
+            }
+            <span>${match.home}</span>
+          </div>
 
-                <div class="match-top">
-                    <span>${escapeHTML(match.competition)}</span>
-                    <span class="match-status status-${escapeHTML(status)}">
-                        ${escapeHTML(statusText)}
-                    </span>
-                </div>
+          <div class="versus">VS</div>
 
-                <div class="teams">
-                    <div class="team">
-                        ${match.homeLogo
-                            ? `<img src="${escapeHTML(match.homeLogo)}"
-                                   alt="${escapeHTML(match.home)}"
-                                   class="team-logo">`
-                            : ""}
-                        <strong>${escapeHTML(match.home)}</strong>
-                    </div>
+          <div class="team">
+            ${
+              match.awayLogo
+                ? `<img class="team-logo" src="${match.awayLogo}" alt="">`
+                : ""
+            }
+            <span>${match.away}</span>
+          </div>
+        </div>
 
-                    <span class="versus">VS</span>
-
-                    <div class="team">
-                        ${match.awayLogo
-                            ? `<img src="${escapeHTML(match.awayLogo)}"
-                                   alt="${escapeHTML(match.away)}"
-                                   class="team-logo">`
-                            : ""}
-                        <strong>${escapeHTML(match.away)}</strong>
-                    </div>
-                </div>
-
-                <div class="match-bottom">
-                    <span>${escapeHTML(match.sport.toUpperCase())}</span>
-                    <span>${escapeHTML(match.time)} IST</span>
-                </div>
-            </a>
-        `;
-    }).join("");
+        <div class="match-bottom">
+          <span>${match.sport.toUpperCase()}</span>
+          <span>${date} · ${time} IST</span>
+        </div>
+      </a>
+    `;
+  }).join("");
 }
 
-// Sport filters
-sportButtons.forEach(button => {
+function setupFilters() {
+  document.querySelectorAll("[data-sport]").forEach(button => {
     button.addEventListener("click", () => {
-        sportButtons.forEach(btn => btn.classList.remove("active"));
-        button.classList.add("active");
-
-        selectedSport = button.dataset.sport;
-        renderMatches();
+      selectedSport = button.dataset.sport.toLowerCase();
+      renderMatches();
     });
-});
+  });
 
-// Day filters
-dayButtons.forEach(button => {
+  document.querySelectorAll("[data-day]").forEach(button => {
     button.addEventListener("click", () => {
-        dayButtons.forEach(btn => btn.classList.remove("active"));
-        button.classList.add("active");
-
-        selectedDay = Number(button.dataset.day);
-        renderMatches();
+      selectedDay = button.dataset.day.toLowerCase();
+      renderMatches();
     });
-});
+  });
+}
 
-// Load manual matches
-function loadMatches() {
-    matches = getManualMatches();
+async function loadMatches() {
+  if (!matchList) return;
+
+  try {
+    const response = await fetch("widget.html", {
+      cache: "no-store"
+    });
+
+    if (!response.ok) {
+      throw new Error("Could not load widget.html");
+    }
+
+    const html = await response.text();
+
+    const doc = new DOMParser().parseFromString(
+      html,
+      "text/html"
+    );
+
+    const template = doc.querySelector("#manual-matches");
+
+    const articles = template
+      ? template.content.querySelectorAll("article[data-home][data-away]")
+      : doc.querySelectorAll("article[data-home][data-away]");
+
+    matches = Array.from(articles)
+      .map(createMatch)
+      .filter(match =>
+        match.home &&
+        match.away &&
+        match.start &&
+        match.end &&
+        !isNaN(new Date(match.start).getTime()) &&
+        !isNaN(new Date(match.end).getTime())
+      );
+
+    setupFilters();
     renderMatches();
+
+  } catch (error) {
+    console.error("Match loading error:", error);
+    matchList.innerHTML = `
+      <p class="no-matches">Unable to load matches. Please try again.</p>
+    `;
+  }
 }
 
 loadMatches();
