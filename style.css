@@ -496,3 +496,76 @@ footer {
     transform: translateY(-3px);
     opacity: 0.9;
 }
+/* DOPESPORTS WELCOME POPUP */
+.welcome-popup {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: rgba(0, 0, 0, 0.85);
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.popup-content {
+    position: relative;
+    width: 100%;
+    max-width: 380px;
+    background: linear-gradient(145deg, #171722, #101017);
+    border: 1px solid #7046c9;
+    border-radius: 16px;
+    padding: 35px 25px 25px;
+    text-align: center;
+    color: white;
+    box-shadow: 0 15px 50px rgba(112, 70, 201, 0.3);
+}
+
+.popup-content h2 {
+    margin-bottom: 12px;
+    font-size: 23px;
+}
+
+.popup-content p {
+    color: #aaa;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+.popup-content a {
+    display: block;
+    padding: 13px;
+    margin: 12px 0;
+    border-radius: 9px;
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.popup-telegram {
+    background: #229ED9;
+}
+
+.popup-whatsapp {
+    background: #25D366;
+}
+
+.popup-later {
+    margin-top: 12px;
+    background: transparent;
+    border: none;
+    color: #aaa;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.popup-close {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 27px;
+    cursor: pointer;
+}
