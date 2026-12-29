@@ -1,5 +1,7 @@
 
 const IST = "Asia/Kolkata";
+const BLOGGER_FEED =
+    "https://dopesportslive.blogspot.com/feeds/posts/default";
 
 const matchList = document.getElementById("match-list");
 
@@ -7,12 +9,14 @@ let matches = [];
 let selectedSport = "all";
 let selectedDay = "0";
 
+// Convert a date into IST
 function getISTDate(date) {
     return new Date(date.toLocaleString("en-US", {
         timeZone: IST
     }));
 }
 
+// Calculate the match day relative to today in IST
 function getDayOffset(date) {
     const today = getISTDate(new Date());
     const matchDate = getISTDate(date);
@@ -32,6 +36,7 @@ function getDayOffset(date) {
     return Math.round((matchUTC - todayUTC) / 86400000);
 }
 
+// Automatically calculate match status
 function getMatchStatus(match) {
     const now = Date.now();
     const start = new Date(match.start).getTime();
@@ -43,6 +48,7 @@ function getMatchStatus(match) {
     return "upcoming";
 }
 
+// Format match time in IST
 function formatMatchTime(date) {
     return new Date(date).toLocaleTimeString("en-IN", {
         timeZone: IST,
@@ -52,6 +58,7 @@ function formatMatchTime(date) {
     });
 }
 
+// Format match date in IST
 function formatMatchDate(date) {
     return new Date(date).toLocaleDateString("en-IN", {
         timeZone: IST,
@@ -61,9 +68,13 @@ function formatMatchDate(date) {
     });
 }
 
-function createMatch(article) {
+// Extract match details from a Blogger post
+function createMatch(article, entry) {
+    const permalink = entry.link?.find(
+        link => link.rel === "alternate"
+    )?.href || "#";
+
     return {
-        id: article.dataset.id || "",
         sport: (article.dataset.sport || "football").toLowerCase(),
         home: article.dataset.home || "Home",
         away: article.dataset.away || "Away",
@@ -73,10 +84,11 @@ function createMatch(article) {
         end: article.dataset.end || "",
         competition: article.dataset.competition || "",
         round: article.dataset.round || "",
-        link: article.dataset.link || "#"
+        link: permalink
     };
 }
 
+// Display match cards
 function renderMatches() {
     if (!matchList) return;
 
@@ -103,9 +115,8 @@ function renderMatches() {
         );
 
     if (filtered.length === 0) {
-        matchList.innerHTML = `
-            <p class="no-matches">No matches found.</p>
-        `;
+        matchList.innerHTML =
+            '<p class="no-matches">No matches found.</p>';
         return;
     }
 
@@ -119,7 +130,6 @@ function renderMatches() {
 
                 <div class="match-top">
                     <span>${match.competition}</span>
-
                     <span class="match-status status-${status}">
                         ${status.toUpperCase()}
                     </span>
@@ -159,17 +169,20 @@ function renderMatches() {
     }).join("");
 }
 
+// Setup sport and date filters
 function setupFilters() {
     document.querySelectorAll(".sport-filters [data-sport]")
         .forEach(button => {
             button.addEventListener("click", () => {
-                selectedSport = button.dataset.sport.toLowerCase();
+                selectedSport =
+                    button.dataset.sport.toLowerCase();
 
                 document.querySelectorAll(".sport-filters button")
-                    .forEach(item => item.classList.remove("active"));
+                    .forEach(item =>
+                        item.classList.remove("active")
+                    );
 
                 button.classList.add("active");
-
                 renderMatches();
             });
         });
@@ -180,64 +193,101 @@ function setupFilters() {
                 selectedDay = button.dataset.day;
 
                 document.querySelectorAll(".day-filters button")
-                    .forEach(item => item.classList.remove("active"));
+                    .forEach(item =>
+                        item.classList.remove("active")
+                    );
 
                 button.classList.add("active");
-
                 renderMatches();
             });
         });
 }
 
+// Load Blogger posts using JSONP
+function loadBloggerFeed() {
+    return new Promise((resolve, reject) => {
+        const callbackName = "dopesportsBloggerCallback";
+        const script = document.createElement("script");
+
+        const timeout = setTimeout(() => {
+            delete window[callbackName];
+            script.remove();
+            reject(new Error("Blogger feed timed out."));
+        }, 15000);
+
+        window[callbackName] = function(data) {
+            clearTimeout(timeout);
+            script.remove();
+            delete window[callbackName];
+            resolve(data);
+        };
+
+        script.onerror = function() {
+            clearTimeout(timeout);
+            delete window[callbackName];
+            script.remove();
+            reject(new Error("Unable to load Blogger feed."));
+        };
+
+        script.src =
+            BLOGGER_FEED +
+            "?alt=json-in-script&max-results=150&callback=" +
+            callbackName;
+
+        document.head.appendChild(script);
+    });
+}
+
+// Read all match details from published Blogger posts
 async function loadMatches() {
     if (!matchList) return;
 
     try {
-        const response = await fetch("widget.html", {
-            cache: "no-store"
-        });
+        matchList.innerHTML =
+            '<p class="no-matches">Loading matches...</p>';
 
-        if (!response.ok) {
-            throw new Error("Could not load widget.html");
-        }
+        const data = await loadBloggerFeed();
+        const entries = data.feed?.entry || [];
 
-        const html = await response.text();
+        matches = [];
 
-        const doc = new DOMParser().parseFromString(
-            html,
-            "text/html"
-        );
-
-        const template = doc.querySelector("#manual-matches");
-
-        const articles = template
-            ? template.content.querySelectorAll("article[data-home][data-away]")
-            : doc.querySelectorAll("article[data-home][data-away]");
-
-        matches = Array.from(articles)
-            .map(createMatch)
-            .filter(match =>
-                match.home &&
-                match.away &&
-                match.start &&
-                match.end &&
-                !isNaN(new Date(match.start).getTime()) &&
-                !isNaN(new Date(match.end).getTime())
+        entries.forEach(entry => {
+            const content = entry.content?.$t || "";
+            const doc = new DOMParser().parseFromString(
+                content,
+                "text/html"
             );
+
+            const articles = doc.querySelectorAll(
+                "article[data-home][data-away]"
+            );
+
+            articles.forEach(article => {
+                const match = createMatch(article, entry);
+
+                if (
+                    match.home &&
+                    match.away &&
+                    match.start &&
+                    match.end &&
+                    match.link !== "#" &&
+                    !isNaN(new Date(match.start).getTime()) &&
+                    !isNaN(new Date(match.end).getTime())
+                ) {
+                    matches.push(match);
+                }
+            });
+        });
 
         setupFilters();
         renderMatches();
 
     } catch (error) {
-        console.error("Match loading error:", error);
+        console.error("Blogger loading error:", error);
 
-        matchList.innerHTML = `
-            <p class="no-matches">
-                Unable to load matches. Please try again.
-            </p>
-        `;
+        matchList.innerHTML =
+            '<p class="no-matches">Unable to load matches. Please try again.</p>';
     }
 }
 
 loadMatches();
-
