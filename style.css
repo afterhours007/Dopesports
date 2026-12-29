@@ -609,22 +609,22 @@ footer {
 }
 
 .share-match-btn {
-    width: 42px;
-    height: 42px;
-    border: 1px solid rgba(167, 139, 250, 0.35);
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+    border: 2px solid rgba(167, 139, 250, 0.6);
     border-radius: 50%;
-    background: linear-gradient(135deg, #7046c9, #43218a);
-    color: #fff;
+    background: linear-gradient(135deg, #9565f5, #5426a8);
+    color: #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 17px;
+    font-size: 21px;
     cursor: pointer;
-    box-shadow: 0 4px 15px rgba(112, 70, 201, 0.3);
-    transition: 0.25s ease;
+    box-shadow: 0 0 14px rgba(112, 70, 201, 0.5);
+    flex-shrink: 0;
 }
 
-.share-match-btn:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 6px 20px rgba(112, 70, 201, 0.5);
+.share-match-btn i {
+    font-size: 21px;
 }
