@@ -50,14 +50,61 @@
 
         .match-information {
             margin-top: 22px;
-            padding: 25px;
+            padding: 22px 25px;
             background: #111119;
             border: 1px solid #292936;
             border-radius: 14px;
         }
 
-        .match-information p {
-            color: #a1a1aa;
+        .match-information h1 {
+            color: #fff;
+            font-size: 25px;
+            margin: 0 0 18px;
+        }
+
+        .match-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .match-badge {
+            display: inline-block;
+            padding: 8px 14px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .competition-badge {
+            background: #29213d;
+            color: #c4aaff;
+        }
+
+        .live-badge {
+            background: #123b2b;
+            color: #20df83;
+        }
+
+        .time-badge {
+            color: #e4e4e7;
+            background: #24242e;
+        }
+
+        @media (max-width: 550px) {
+            .match-information {
+                padding: 18px;
+            }
+
+            .match-information h1 {
+                font-size: 20px;
+            }
+
+            .match-meta {
+                justify-content: flex-start;
+            }
         }
     </style>
 </head>
@@ -84,15 +131,25 @@
     <div class="player-container" id="player-container">
         <div class="player-placeholder">
             <h2>▶ LIVE PLAYER</h2>
-            <p>Stream will appear here when an authorized stream is configured.</p>
+            <p>Authorized match stream will appear here.</p>
         </div>
     </div>
 
     <section class="match-information">
+
         <h1 id="match-title">Match Details</h1>
-        <p id="match-competition">Competition</p>
-        <p id="match-status">Match Status</p>
-        <p id="match-time">Match Time</p>
+
+        <div class="match-meta">
+            <span class="match-badge competition-badge"
+                  id="match-competition">Competition</span>
+
+            <span class="match-badge live-badge"
+                  id="match-status">LIVE</span>
+
+            <span class="match-badge time-badge"
+                  id="match-time">20:30</span>
+        </div>
+
     </section>
 
 </main>
@@ -116,10 +173,10 @@ document.getElementById("match-competition").textContent =
     params.get("competition") || "Competition";
 
 document.getElementById("match-status").textContent =
-    "Status: " + (params.get("status") || "Upcoming").toUpperCase();
+    params.get("status") || "Upcoming";
 
 document.getElementById("match-time").textContent =
-    "Time: " + (params.get("time") || "Not available");
+    params.get("time") || "Time unavailable";
 
 if (stream) {
     const iframe = document.createElement("iframe");
@@ -129,7 +186,8 @@ if (stream) {
     iframe.allowFullscreen = true;
     iframe.title = "Match video player";
 
-    document.getElementById("player-container").replaceChildren(iframe);
+    document.getElementById("player-container")
+        .replaceChildren(iframe);
 }
 </script>
 
