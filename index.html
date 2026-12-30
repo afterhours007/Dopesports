@@ -10,6 +10,35 @@
 
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="stylesheet" href="style.css">
+
+    <style>
+        .share-all-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 14px;
+            padding: 11px 18px;
+            border: 1px solid #e63c28;
+            border-radius: 9px;
+            background: #e63c28;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .share-all-btn:hover {
+            background: #c92e1d;
+            border-color: #c92e1d;
+        }
+
+        .share-all-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+    </style>
 </head>
 
 <body>
@@ -27,6 +56,7 @@
         <span></span> LIVE SPORTS
     </div>
 </header>
+
 <!-- SOCIAL JOIN BUTTONS -->
 <div class="social-join">
     <a href="https://t.me/dopesportslive" target="_blank" rel="noopener noreferrer" class="telegram-btn">
@@ -37,8 +67,9 @@
         <i class="fab fa-whatsapp"></i> Join WhatsApp
     </a>
 </div>
+
 <main class="container">
- <section class="matches" id="matches">
+    <section class="matches" id="matches">
 
         <div class="section-heading">
             <div>
@@ -47,6 +78,10 @@
             </div>
 
             <span class="fixture-label">FIXTURES & RESULTS</span>
+
+            <button type="button" id="share-all-matches" class="share-all-btn">
+                ↗ Share All Matches
+            </button>
         </div>
 
         <div class="filters">
@@ -89,7 +124,6 @@
         </div>
 
     </section>
-
 </main>
 
 <footer id="footer">
@@ -97,9 +131,8 @@
     <p>Made for sports fans.</p>
 </footer>
 
-<!-- MATCH DATA IS LOADED FROM widget.html -->
-
 <script src="script.js"></script>
+
 <!-- DOPESPORTS WELCOME POPUP -->
 <div id="welcome-popup" class="welcome-popup">
     <div class="popup-content">
@@ -137,5 +170,6 @@ window.addEventListener("load", function() {
     document.getElementById("welcome-popup").style.display = "flex";
 });
 </script>
+
 </body>
 </html>
