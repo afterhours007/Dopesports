@@ -18,7 +18,7 @@ function getISTDate(date) {
     }));
 }
 
-// Calculate the match day relative to today in IST
+// Calculate match day relative to today in IST
 function getDayOffset(date) {
     const today = getISTDate(new Date());
     const matchDate = getISTDate(date);
@@ -70,7 +70,7 @@ function formatMatchDate(date) {
     });
 }
 
-// Extract match details from a Blogger post
+// Extract match details from Blogger
 function createMatch(article, entry) {
     const permalink = entry.link?.find(
         link => link.rel === "alternate"
@@ -89,7 +89,6 @@ function createMatch(article, entry) {
         link: permalink
     };
 }
-
 
 // Display match cards
 function renderMatches() {
@@ -173,6 +172,7 @@ function renderMatches() {
                     </div>
 
                     <button class="share-match-btn"
+                        type="button"
                         aria-label="Share match"
                         onclick="event.stopPropagation(); event.preventDefault(); shareMatch('${encodeURIComponent(match.link)}', '${encodeURIComponent(match.home + ' vs ' + match.away)}')">
                         <span>↗</span>
@@ -183,7 +183,6 @@ function renderMatches() {
         `;
     }).join("");
 }
-
 
 // Share individual match
 function shareMatch(encodedLink, encodedTitle) {
@@ -205,7 +204,6 @@ function shareMatch(encodedLink, encodedTitle) {
     }
 }
 
-
 // Copy text with fallback
 async function copyText(text, successMessage) {
     try {
@@ -216,13 +214,16 @@ async function copyText(text, successMessage) {
             textarea.value = text;
             textarea.style.position = "fixed";
             textarea.style.opacity = "0";
+
             document.body.appendChild(textarea);
             textarea.select();
 
             const copied = document.execCommand("copy");
             textarea.remove();
 
-            if (!copied) throw new Error("Copy failed");
+            if (!copied) {
+                throw new Error("Copy failed");
+            }
         }
 
         alert(successMessage);
@@ -233,8 +234,7 @@ async function copyText(text, successMessage) {
     }
 }
 
-
-// Convert match time into another timezone
+// Convert time into another timezone
 function formatShareTime(date, timezone) {
     return new Date(date).toLocaleTimeString("en-US", {
         timeZone: timezone,
@@ -244,12 +244,14 @@ function formatShareTime(date, timezone) {
     });
 }
 
-
 // Generate combined Today + Tomorrow message
-function shareAllMatches() {
-
+async function shareAllMatches() {
     console.log("Share All Matches clicked");
-    console.log("Total Blogger matches:", matches.length);
+
+    if (matches.length === 0) {
+        alert("Matches are still loading. Please try again.");
+        return;
+    }
 
     const upcomingMatches = matches
         .filter(match => {
@@ -264,11 +266,7 @@ function shareAllMatches() {
         );
 
     if (upcomingMatches.length === 0) {
-        alert(
-            matches.length === 0
-                ? "Blogger matches have not loaded yet. Please refresh and try again."
-                : "No matches available for today and tomorrow."
-        );
+        alert("No matches available for today and tomorrow.");
         return;
     }
 
@@ -289,11 +287,9 @@ function shareAllMatches() {
     let message = "⚡️ Match Day | Live Links 🔥\n\n";
 
     competitions.forEach((competitionMatches, competition) => {
-
         message += `🏆 ${competition}\n\n`;
 
         competitionMatches.forEach(match => {
-
             const start = new Date(match.start);
 
             message += `Ⓜ️ ${match.home} 🆚 ${match.away}\n`;
@@ -322,29 +318,35 @@ function shareAllMatches() {
         `👉🏻 ${TELEGRAM_LINK}\n\n` +
         "Share 💀🚀";
 
-    console.log("Generated sharing message:", message);
+    console.log("Generated message:", message);
 
-    // Open native sharing menu
+    // Open native share menu
     if (navigator.share) {
-        navigator.share({
-            title: "DOPESPORTS | Match Day",
-            text: message
-        }).catch(error => {
-            if (error.name !== "AbortError") {
-                copyText(
-                    message,
-                    "Match message copied! You can now share it."
-                );
-            }
-        });
+        try {
+            await navigator.share({
+                title: "DOPESPORTS | Match Day",
+                text: message
+            });
+        } catch (error) {
+            if (error.name === "AbortError") return;
+
+            console.error("Native sharing failed:", error);
+            await copyText(
+                message,
+                "Match message copied! You can now share it."
+            );
+        }
     } else {
-        copyText(
+        await copyText(
             message,
             "Match message copied! You can now share it."
         );
     }
 }
 
+// Make sharing functions available globally
+window.shareMatch = shareMatch;
+window.shareAllMatches = shareAllMatches;
 
 // Setup sport and date filters
 function setupFilters() {
@@ -380,21 +382,17 @@ function setupFilters() {
         });
 }
 
+// IMPORTANT: Handle Share All button using event delegation
+document.addEventListener("click", function(event) {
+    const button = event.target.closest("#share-all-matches");
 
-// Connect Share All Matches button
-function setupShareAllButton() {
-    const button = document.getElementById(
-        "share-all-matches"
-    );
+    if (!button) return;
 
-    if (!button) {
-        console.error("Share All Matches button not found.");
-        return;
-    }
+    event.preventDefault();
+    event.stopPropagation();
 
-    button.addEventListener("click", shareAllMatches);
-}
-
+    shareAllMatches();
+});
 
 // Load Blogger posts using JSONP
 function loadBloggerFeed() {
@@ -431,8 +429,7 @@ function loadBloggerFeed() {
     });
 }
 
-
-// Read all match details from published Blogger posts
+// Read match details from Blogger posts
 async function loadMatches() {
     if (!matchList) return;
 
@@ -447,6 +444,7 @@ async function loadMatches() {
 
         entries.forEach(entry => {
             const content = entry.content?.$t || "";
+
             const doc = new DOMParser().parseFromString(
                 content,
                 "text/html"
@@ -486,7 +484,5 @@ async function loadMatches() {
     }
 }
 
-
-// Initialize sharing and load Blogger matches
-setupShareAllButton();
+// Initialize
 loadMatches();
