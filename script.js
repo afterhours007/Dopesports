@@ -3,6 +3,8 @@ const IST = "Asia/Kolkata";
 const BLOGGER_FEED =
     "https://dopesportslive.blogspot.com/feeds/posts/default";
 
+const TELEGRAM_LINK = "https://t.me/dopesportslive";
+
 const matchList = document.getElementById("match-list");
 
 let matches = [];
@@ -121,7 +123,7 @@ function renderMatches() {
         return;
     }
 
-    matchList.innerHTML = filtered.map((match, index) => {
+    matchList.innerHTML = filtered.map(match => {
         const status = getMatchStatus(match);
         const time = formatMatchTime(match.start);
         const date = formatMatchDate(match.start);
@@ -176,6 +178,7 @@ function renderMatches() {
                         <span>↗</span>
                     </button>
                 </div>
+
             </div>
         `;
     }).join("");
@@ -192,10 +195,41 @@ function shareMatch(encodedLink, encodedTitle) {
             title: title,
             text: "Check out this match on DOPESPORTS!",
             url: link
-        }).catch(() => {});
+        }).catch(error => {
+            if (error.name !== "AbortError") {
+                copyText(link, "Match link copied!");
+            }
+        });
     } else {
-        navigator.clipboard.writeText(link)
-            .then(() => alert("Match link copied!"));
+        copyText(link, "Match link copied!");
+    }
+}
+
+
+// Copy text with fallback
+async function copyText(text, successMessage) {
+    try {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+        } else {
+            const textarea = document.createElement("textarea");
+            textarea.value = text;
+            textarea.style.position = "fixed";
+            textarea.style.opacity = "0";
+            document.body.appendChild(textarea);
+            textarea.select();
+
+            const copied = document.execCommand("copy");
+            textarea.remove();
+
+            if (!copied) throw new Error("Copy failed");
+        }
+
+        alert(successMessage);
+
+    } catch (error) {
+        console.error("Copy error:", error);
+        alert("Unable to copy. Please try again.");
     }
 }
 
@@ -214,9 +248,8 @@ function formatShareTime(date, timezone) {
 // Generate combined Today + Tomorrow message
 function shareAllMatches() {
 
-    const shareButton = document.getElementById(
-        "share-all-matches"
-    );
+    console.log("Share All Matches clicked");
+    console.log("Total Blogger matches:", matches.length);
 
     const upcomingMatches = matches
         .filter(match => {
@@ -231,7 +264,11 @@ function shareAllMatches() {
         );
 
     if (upcomingMatches.length === 0) {
-        alert("No matches available for today and tomorrow.");
+        alert(
+            matches.length === 0
+                ? "Blogger matches have not loaded yet. Please refresh and try again."
+                : "No matches available for today and tomorrow."
+        );
         return;
     }
 
@@ -282,39 +319,30 @@ function shareAllMatches() {
 
     message +=
         "🚨 Join for Updates & Live Links\n" +
-        "👉🏻 https://t.me/dopesportslive\n\n" +
+        `👉🏻 ${TELEGRAM_LINK}\n\n` +
         "Share 💀🚀";
+
+    console.log("Generated sharing message:", message);
 
     // Open native sharing menu
     if (navigator.share) {
         navigator.share({
             title: "DOPESPORTS | Match Day",
             text: message
-        }).catch(() => {});
-    } else if (navigator.clipboard) {
-        navigator.clipboard.writeText(message)
-            .then(() => {
-                alert("All match details copied! You can now share them.");
-            })
-            .catch(() => {
-                alert("Unable to copy. Please try again.");
-            });
+        }).catch(error => {
+            if (error.name !== "AbortError") {
+                copyText(
+                    message,
+                    "Match message copied! You can now share it."
+                );
+            }
+        });
     } else {
-        alert("Sharing is not supported in this browser.");
+        copyText(
+            message,
+            "Match message copied! You can now share it."
+        );
     }
-}
-
-
-// Connect Share All Matches button
-const shareAllButton = document.getElementById(
-    "share-all-matches"
-);
-
-if (shareAllButton) {
-    shareAllButton.addEventListener(
-        "click",
-        shareAllMatches
-    );
 }
 
 
@@ -350,6 +378,21 @@ function setupFilters() {
                 renderMatches();
             });
         });
+}
+
+
+// Connect Share All Matches button
+function setupShareAllButton() {
+    const button = document.getElementById(
+        "share-all-matches"
+    );
+
+    if (!button) {
+        console.error("Share All Matches button not found.");
+        return;
+    }
+
+    button.addEventListener("click", shareAllMatches);
 }
 
 
@@ -430,6 +473,8 @@ async function loadMatches() {
             });
         });
 
+        console.log("Blogger matches loaded:", matches.length);
+
         setupFilters();
         renderMatches();
 
@@ -441,4 +486,7 @@ async function loadMatches() {
     }
 }
 
+
+// Initialize sharing and load Blogger matches
+setupShareAllButton();
 loadMatches();
