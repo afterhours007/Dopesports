@@ -162,7 +162,6 @@ function renderMatches() {
 
                     </div>
 
-                    
                 </a>
 
                 <div class="match-bottom">
@@ -177,10 +176,11 @@ function renderMatches() {
                         <span>↗</span>
                     </button>
                 </div>
-        </div>
+            </div>
         `;
     }).join("");
 }
+
 
 // Share individual match
 function shareMatch(encodedLink, encodedTitle) {
@@ -198,6 +198,125 @@ function shareMatch(encodedLink, encodedTitle) {
             .then(() => alert("Match link copied!"));
     }
 }
+
+
+// Convert match time into another timezone
+function formatShareTime(date, timezone) {
+    return new Date(date).toLocaleTimeString("en-US", {
+        timeZone: timezone,
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true
+    });
+}
+
+
+// Generate combined Today + Tomorrow message
+function shareAllMatches() {
+
+    const shareButton = document.getElementById(
+        "share-all-matches"
+    );
+
+    const upcomingMatches = matches
+        .filter(match => {
+            const dayOffset = getDayOffset(
+                new Date(match.start)
+            );
+
+            return dayOffset === 0 || dayOffset === 1;
+        })
+        .sort((a, b) =>
+            new Date(a.start) - new Date(b.start)
+        );
+
+    if (upcomingMatches.length === 0) {
+        alert("No matches available for today and tomorrow.");
+        return;
+    }
+
+    // Group matches by competition
+    const competitions = new Map();
+
+    upcomingMatches.forEach(match => {
+        const competition =
+            match.competition || "Other Matches";
+
+        if (!competitions.has(competition)) {
+            competitions.set(competition, []);
+        }
+
+        competitions.get(competition).push(match);
+    });
+
+    let message = "⚡️ Match Day | Live Links 🔥\n\n";
+
+    competitions.forEach((competitionMatches, competition) => {
+
+        message += `🏆 ${competition}\n\n`;
+
+        competitionMatches.forEach(match => {
+
+            const start = new Date(match.start);
+
+            message += `Ⓜ️ ${match.home} 🆚 ${match.away}\n`;
+
+            message += `🇮🇳 IND | ${formatShareTime(
+                start,
+                "Asia/Kolkata"
+            )}\n`;
+
+            message += `🇦🇪 UAE | ${formatShareTime(
+                start,
+                "Asia/Dubai"
+            )}\n`;
+
+            message += `🇸🇦 KSA | ${formatShareTime(
+                start,
+                "Asia/Riyadh"
+            )}\n`;
+
+            message += `🖥 Live: ${match.link}\n\n`;
+        });
+    });
+
+    message +=
+        "🚨 Join for Updates & Live Links\n" +
+        "👉🏻 https://t.me/dopesportslive\n\n" +
+        "Share 💀🚀";
+
+    // Open native sharing menu
+    if (navigator.share) {
+        navigator.share({
+            title: "DOPESPORTS | Match Day",
+            text: message
+        }).catch(() => {});
+    } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(message)
+            .then(() => {
+                alert("All match details copied! You can now share them.");
+            })
+            .catch(() => {
+                alert("Unable to copy. Please try again.");
+            });
+    } else {
+        alert("Sharing is not supported in this browser.");
+    }
+}
+
+
+// Connect Share All Matches button
+const shareAllButton = document.getElementById(
+    "share-all-matches"
+);
+
+if (shareAllButton) {
+    shareAllButton.addEventListener(
+        "click",
+        shareAllMatches
+    );
+}
+
 
 // Setup sport and date filters
 function setupFilters() {
@@ -233,6 +352,7 @@ function setupFilters() {
         });
 }
 
+
 // Load Blogger posts using JSONP
 function loadBloggerFeed() {
     return new Promise((resolve, reject) => {
@@ -267,6 +387,7 @@ function loadBloggerFeed() {
         document.head.appendChild(script);
     });
 }
+
 
 // Read all match details from published Blogger posts
 async function loadMatches() {
