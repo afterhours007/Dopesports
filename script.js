@@ -314,8 +314,8 @@ async function shareAllMatches() {
     });
 
     message +=
-        "🚨 Join for Updates & Live Links\n" +
-        `👉🏻 ${TELEGRAM_LINK}\n\n` +
+        "🚨 Live matches\n" +
+        `👉🏻 https://dopesports.pages.dev/\n\n` +
         "Share 💀🚀";
 
     console.log("Generated message:", message);
