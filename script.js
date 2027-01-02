@@ -118,7 +118,7 @@ function renderMatches() {
 
     if (filtered.length === 0) {
         matchList.innerHTML =
-            '<p class="no-matches">The site under construction, coming soon...</p>';
+            '<p class="no-matches">No matches found</p>';
         return;
     }
 
